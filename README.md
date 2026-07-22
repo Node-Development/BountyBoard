@@ -1,0 +1,1 @@
+All my free plugins at NodeBots.cc will be open sourced with MIT license you can freely edit and fork the repos to your own liking.
