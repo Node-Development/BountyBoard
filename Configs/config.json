@@ -1,0 +1,38 @@
+{
+  "General": {
+    "Debug": false,
+    "AutosaveSeconds": 30
+  },
+  "Commands": {
+    "BountyCMD": "/bounty",
+    "TopCMD": "/bountytop",
+    "MineCMD": "/mybounty"
+  },
+  "Bounty": {
+    "MinBounty": 100,
+    "MaxBounty": 100000,
+    "BlockSameTribe": true,
+    "BlockSelf": true,
+    "HouseCutPct": 0.0,
+    "NotifyTarget": true,
+    "AnnounceToAll": true,
+    "ExpireHours": 0,
+    "AnnounceMostWanted": true,
+    "AnnounceMostWantedMinutes": 15,
+    "ListCount": 10,
+    "PingPoolAtOrAbove": 100000
+  },
+  "Permissions": {
+    "Enabled": true,
+    "AdminPermission": "BountyBoard.Admin"
+  },
+  "ArkShop": {
+    "Enabled": true
+  },
+  "Discord": {
+    "Enabled": false,
+    "WebhookURL": "",
+    "Username": "BountyBoard",
+    "ServerName": "My ARK Server"
+  }
+}

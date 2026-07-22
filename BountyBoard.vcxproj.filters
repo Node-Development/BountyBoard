@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source">
+      <UniqueIdentifier>{8b5bc1cf-bfc8-4be1-87ca-dd1d9037862b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Public">
+      <UniqueIdentifier>{7bf2d1b8-fdc6-466c-8052-4313cf36a7e0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Configs">
+      <UniqueIdentifier>{4f98fb6d-3ed8-4162-8861-304e6c2fee78}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Source\BountyBoard.cpp"><Filter>Source</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Source\Public\BountyBoard.h"><Filter>Source\Public</Filter></ClInclude>
+    <ClInclude Include="Source\Public\ObfString.h"><Filter>Source\Public</Filter></ClInclude>
+    <ClInclude Include="Source\Public\Version.h"><Filter>Source\Public</Filter></ClInclude>
+    <ClInclude Include="Source\Public\Config.h"><Filter>Source\Public</Filter></ClInclude>
+    <ClInclude Include="Source\Public\Bridges.h"><Filter>Source\Public</Filter></ClInclude>
+    <ClInclude Include="Source\Public\Discord.h"><Filter>Source\Public</Filter></ClInclude>
+    <ClInclude Include="Source\Public\Store.h"><Filter>Source\Public</Filter></ClInclude>
+    <ClInclude Include="Source\Public\Game.h"><Filter>Source\Public</Filter></ClInclude>
+    <ClInclude Include="Source\Public\Hooks.h"><Filter>Source\Public</Filter></ClInclude>
+    <ClInclude Include="Source\Public\Commands.h"><Filter>Source\Public</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Configs\config.json"><Filter>Configs</Filter></None>
+    <None Include="Configs\config-commented.json"><Filter>Configs</Filter></None>
+    <None Include="Configs\PluginInfo.json"><Filter>Configs</Filter></None>
+    <None Include="Configs\version.json"><Filter>Configs</Filter></None>
+    <None Include="vcpkg.json" />
+  </ItemGroup>
+</Project>
