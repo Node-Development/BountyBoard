@@ -1,134 +1,221 @@
 #pragma once
 
 #include "BountyBoard.h"
+#include "BoardPopups.h"
 #include "Config.h"
 #include "Store.h"
 #include "Game.h"
+#include "Quarry.h"
+#include "Warrant.h"
 #include "Discord.h"
+#include "Docket.h"
+#include "Lang.h"
 
 #include <string>
 #include <vector>
 
 namespace BountyBoard::Commands
 {
-    inline std::vector<std::string> Split(const std::string& s)
+    inline std::string Join(const std::vector<std::string>& words, size_t from, size_t upto)
     {
-        std::vector<std::string> out; std::string cur;
-        for (char c : s)
+        std::string out;
+        for (size_t i = from; i < upto && i < words.size(); ++i)
         {
-            if (c == ' ' || c == '\t') { if (!cur.empty()) { out.push_back(cur); cur.clear(); } }
-            else cur += c;
+            if (!out.empty()) out += " ";
+            out += words[i];
         }
-        if (!cur.empty()) out.push_back(cur);
         return out;
-    }
-    inline bool ParseLL(const std::string& s, long long& out)
-    {
-        try { size_t idx = 0; long long v = std::stoll(s, &idx); if (idx != s.size()) return false; out = v; return true; }
-        catch (...) { return false; }
     }
 
     inline void CmdBounty(AShooterPlayerController* pc, FString* msg, int, int)
     {
-        auto t = Split(msg->ToString());
-        if (t.size() < 2) { Game::ListTop(pc); return; }
-
-        long long amount = 0;
-        if (t.size() < 3 || !ParseLL(t.back(), amount))
+        const std::vector<std::string> t = Lineup::Chop(msg->ToStringUTF8());
+        if (t.size() < 2)
         {
-            AsaApi::GetApiUtils().SendServerMessage(pc, FColorList::Yellow,
-                "Here is how: {} <player> <points>. Or type {} alone to see the board.",
-                str("Commands", "BountyCMD", "/bounty").c_str(), str("Commands", "BountyCMD", "/bounty").c_str());
+            if (Docket::Live()) Docket::Sheet(pc, 1);
+            else Game::ListTop(pc);
             return;
         }
-        std::string name;
-        for (size_t i = 1; i + 1 < t.size(); ++i) { if (!name.empty()) name += " "; name += t[i]; }
-        Game::Place(pc, name, amount);
+
+        long long amount = 0;
+        std::string who;
+
+        if (t.size() >= 3 && Lineup::ReadStake(t.back(), amount))
+            who = Join(t, 1, t.size() - 1);
+        else if (t.size() >= 3 && Lineup::ReadStake(t[1], amount))
+            who = Join(t, 2, t.size());
+        else
+            who = Join(t, 1, t.size());
+
+        if (who.empty())
+        {
+            AsaApi::GetApiUtils().SendServerMessage(pc, FColorList::Yellow, "{}",
+                Lang::Get("usage_bounty",
+                    str("Commands", "BountyCMD", "/bounty").c_str(),
+                    str("Commands", "FindCMD", "/bountywho").c_str()).c_str());
+            return;
+        }
+
+        Game::PlaceByText(pc, who, amount);
+    }
+
+    inline void CmdFind(AShooterPlayerController* pc, FString* msg, int, int)
+    {
+        const std::vector<std::string> t = Lineup::Chop(msg->ToStringUTF8());
+        Game::Lookup(pc, Join(t, 1, t.size()));
     }
 
     inline void CmdTop(AShooterPlayerController* pc, FString*, int, int)  { Game::HunterTop(pc); }
     inline void CmdMine(AShooterPlayerController* pc, FString*, int, int) { Game::Mine(pc); }
 
-    inline void DoReload(APlayerController* pc, FString*, bool)
+    inline bool DeskOpen(AShooterPlayerController* pc)
     {
-        auto* spc = static_cast<AShooterPlayerController*>(pc);
-        try { ReadConfig(); }
+        if (!pc) return true;
+        if (!get<bool>("Permissions", "CheckAdminConsole", false)) return true;
+
+        const std::string eos = Game::EosOf(pc);
+        if (eos.empty()) return true;
+
+        return PermissionsBridge::HasPermission(FString::FromStringUTF8(eos),
+            FString::FromStringUTF8(str("Permissions", "AdminPermission", "BountyBoard.Admin")));
+    }
+
+    inline void Speak(AShooterPlayerController* pc, const Warrant::Answer& a)
+    {
+        auto& u = AsaApi::GetApiUtils();
+        const FLinearColor tint = a.ok ? FColorList::Green : FColorList::Red;
+
+        if (a.asJson)
+        {
+            u.SendServerMessage(pc, tint, "{}", a.Out().c_str());
+            return;
+        }
+        for (const auto& one : a.lines)
+            u.SendServerMessage(pc, tint, "{}", one.c_str());
+    }
+
+    inline Warrant::Answer JobReload(const std::string& line, const std::string&)
+    {
+        const Warrant::Order o = Warrant::Read(line);
+        Warrant::Answer a; a.asJson = o.json;
+
+        try
+        {
+            ReadConfig();
+            LoadLang();
+            SetUpBoardPopups();
+            PointsDesk::Init(get<bool>("ArkShop", "Enabled", true), str("ArkShop", "Provider", "Auto"));
+            Precinct::WorkOutWhoIAm();
+            Precinct::OpenShare();
+            Precinct::Beat();
+
+            Docket::Enroll();
+        }
         catch (const std::exception& e)
-        { AsaApi::GetApiUtils().SendServerMessage(spc, FColorList::Red, "I tried to reload the config but it did not work. Here is what broke: {}", e.what()); return; }
-        AsaApi::GetApiUtils().SendServerMessage(spc, FColorList::Green, "I read the config again. Your new settings are live.");
-    }
-    inline void ReloadRcon(RCONClientConnection* conn, RCONPacket* pkt, UWorld*)
-    {
-        FString reply;
-        try { ReadConfig(); reply = "I reloaded the config. Your new settings are live."; }
-        catch (const std::exception& e) { reply = FString(fmt::format("That reload did not take. Here is what went wrong: {}", e.what()).c_str()); }
-        conn->SendMessageW(pkt->Id, 0, &reply);
-    }
+        { a.ok = false; a.Say(Lang::Get("reload_fail", e.what())); return a; }
 
-    inline void ClearConsole(APlayerController* pc, FString* msg, bool)
-    {
-        auto* spc = static_cast<AShooterPlayerController*>(pc);
-        auto t = Split(msg->ToString());
-        if (t.size() < 2)
-        { AsaApi::GetApiUtils().SendServerMessage(spc, FColorList::Yellow, "Here is how: BountyBoard.Clear <targetEOS>"); return; }
-
-        auto it = Store::bounties.find(t[1]);
-        if (it == Store::bounties.end())
-        { AsaApi::GetApiUtils().SendServerMessage(spc, FColorList::Red, "I did not find a bounty on that EOS id."); return; }
-
-        for (auto& [pe, amt] : it->second.placers) Economy::Credit(pe, amt);
-        const long long pool = it->second.pool;
-        Store::bounties.erase(it);
-        Store::MarkDirty();
-        AsaApi::GetApiUtils().SendServerMessage(spc, FColorList::Green, "I cleared that bounty and sent {} points back to the placers.", pool);
+        a.Say(Lang::Get("reload_ok"));
+        a.body["server"] = Precinct::myName;
+        a.body["speaker"] = Precinct::amSpeaker;
+        a.body["maps_up"] = Precinct::MapsUp();
+        a.body["on_hold"] = Store::frozen;
+        return a;
     }
 
-    inline void PingWebhook(APlayerController* pc, FString*, bool)
+    inline Warrant::Answer JobTestDiscord(const std::string& line, const std::string& source)
     {
-        auto* spc = static_cast<AShooterPlayerController*>(pc);
+        const Warrant::Order o = Warrant::Read(line);
+        Warrant::Answer a; a.asJson = o.json;
+
         if (!get<bool>("Discord", "Enabled", false))
-        { AsaApi::GetApiUtils().SendServerMessage(spc, FColorList::Red, "Discord is turned off in the config, so I have nothing to send."); return; }
-        Notify::note("The webhook works", "I will post bounty news right here.", 0x329ce9);
-        AsaApi::GetApiUtils().SendServerMessage(spc, FColorList::Green, "I sent a test post. Go take a look at your Discord.");
+        { a.ok = false; a.Say(Lang::Get("discord_off")); a.body["sent"] = false; return a; }
+
+        Notify::note("The webhook works", "I will post bounty news right here. Poked from " + source + ".", 0x329ce9);
+        a.Say(Lang::Get("test_sent"));
+        a.body["sent"] = true;
+        return a;
+    }
+
+    struct Slot
+    {
+        const char* tail;
+        Warrant::Job work;
+    };
+
+    inline const std::vector<Slot>& Desk()
+    {
+        static const std::vector<Slot> desk = {
+            { "Reload",      &JobReload             },
+            { "Place",       &Warrant::Issue        },
+            { "Remove",      &Warrant::Revoke       },
+            { "Clear",       &Warrant::Revoke       },
+            { "List",        &Warrant::JobSheet     },
+            { "Info",        &Warrant::JobDossier   },
+            { "Level",       &Warrant::JobStanding  },
+            { "Top",         &Warrant::JobHunters   },
+            { "Hold",        &Warrant::Hold         },
+            { "Wanted",      &Warrant::Shout        },
+            { "Cluster",     &Warrant::Neighbours   },
+            { "Board",       &Warrant::Repaint      },
+            { "Panel",       &Warrant::Pane         },
+            { "Export",      &Warrant::Dump         },
+            { "TestDiscord", &JobTestDiscord        }
+        };
+        return desk;
     }
 
     inline void AddCommands()
     {
         auto& c = AsaApi::GetCommands();
-        const FString bounty = FString(str("Commands", "BountyCMD", "/bounty").c_str());
-        const FString top    = FString(str("Commands", "TopCMD",    "/bountytop").c_str());
-        const FString mine   = FString(str("Commands", "MineCMD",   "/mybounty").c_str());
 
-        const FString reloadCmd = FString(std::string(PROJECT_NAME) + ".Reload");
-        const FString clearCmd  = FString(std::string(PROJECT_NAME) + ".Clear");
-        const FString testCmd   = FString(std::string(PROJECT_NAME) + ".TestDiscord");
+        c.AddChatCommand(FString::FromStringUTF8(str("Commands", "BountyCMD", "/bounty")), &CmdBounty);
+        c.AddChatCommand(FString::FromStringUTF8(str("Commands", "TopCMD", "/bountytop")), &CmdTop);
+        c.AddChatCommand(FString::FromStringUTF8(str("Commands", "MineCMD", "/mybounty")), &CmdMine);
+        c.AddChatCommand(FString::FromStringUTF8(str("Commands", "FindCMD", "/bountywho")), &CmdFind);
 
-        c.AddChatCommand(bounty, &CmdBounty);
-        c.AddChatCommand(top, &CmdTop);
-        c.AddChatCommand(mine, &CmdMine);
-        c.AddConsoleCommand(reloadCmd, &DoReload);
-        c.AddRconCommand(reloadCmd, &ReloadRcon);
-        c.AddConsoleCommand(clearCmd, &ClearConsole);
-        c.AddConsoleCommand(testCmd, &PingWebhook);
+        for (const Slot& slot : Desk())
+        {
+            const FString name = FString::FromStringUTF8(std::string(PROJECT_NAME) + "." + slot.tail);
+            const Warrant::Job work = slot.work;
+
+            c.AddConsoleCommand(name, [work](APlayerController* pc, FString* msg, bool)
+            {
+                auto* spc = static_cast<AShooterPlayerController*>(pc);
+                if (!DeskOpen(spc))
+                {
+                    AsaApi::GetApiUtils().SendServerMessage(spc, FColorList::Red, "{}", Lang::Get("adm_no_perm").c_str());
+                    return;
+                }
+                Speak(spc, work(msg->ToStringUTF8(), "the console"));
+            });
+
+            c.AddRconCommand(name, [work](RCONClientConnection* conn, RCONPacket* pkt, UWorld*)
+            {
+                const Warrant::Answer a = work(pkt->Body.ToStringUTF8(), "RCON");
+                FString reply = FString::FromStringUTF8(a.Out());
+                conn->SendMessageW(pkt->Id, 0, &reply);
+            });
+        }
+
+        if (isDebug)
+            Log::GetLog()->info("Four chat commands and {} staff commands are wired up, on the console and on RCON.",
+                Desk().size());
     }
 
     inline void RemoveCommands()
     {
         auto& c = AsaApi::GetCommands();
-        const FString bounty = FString(str("Commands", "BountyCMD", "/bounty").c_str());
-        const FString top    = FString(str("Commands", "TopCMD",    "/bountytop").c_str());
-        const FString mine   = FString(str("Commands", "MineCMD",   "/mybounty").c_str());
 
-        const FString reloadCmd = FString(std::string(PROJECT_NAME) + ".Reload");
-        const FString clearCmd  = FString(std::string(PROJECT_NAME) + ".Clear");
-        const FString testCmd   = FString(std::string(PROJECT_NAME) + ".TestDiscord");
+        c.RemoveChatCommand(FString::FromStringUTF8(str("Commands", "BountyCMD", "/bounty")));
+        c.RemoveChatCommand(FString::FromStringUTF8(str("Commands", "TopCMD", "/bountytop")));
+        c.RemoveChatCommand(FString::FromStringUTF8(str("Commands", "MineCMD", "/mybounty")));
+        c.RemoveChatCommand(FString::FromStringUTF8(str("Commands", "FindCMD", "/bountywho")));
 
-        c.RemoveChatCommand(bounty);
-        c.RemoveChatCommand(top);
-        c.RemoveChatCommand(mine);
-        c.RemoveConsoleCommand(reloadCmd);
-        c.RemoveRconCommand(reloadCmd);
-        c.RemoveConsoleCommand(clearCmd);
-        c.RemoveConsoleCommand(testCmd);
+        for (const Slot& slot : Desk())
+        {
+            const FString name = FString::FromStringUTF8(std::string(PROJECT_NAME) + "." + slot.tail);
+            c.RemoveConsoleCommand(name);
+            c.RemoveRconCommand(name);
+        }
     }
 }

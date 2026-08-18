@@ -7,8 +7,10 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Configs\config-commented.json" />
+    <None Include="Configs\config-commented.jsonc" />
     <None Include="Configs\config.json" />
+    <None Include="Configs\discord.json" />
+    <None Include="Configs\lang\en.json" />
     <None Include="Configs\PluginInfo.json" />
     <None Include="Configs\version.json" />
     <None Include="vcpkg.json" />
@@ -18,13 +20,22 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Public\BountyBoard.h" />
+    <ClInclude Include="Source\Public\BoardPopups.h" />
+    <ClInclude Include="Source\Public\Lang.h" />
     <ClInclude Include="Source\Public\ObfString.h" />
     <ClInclude Include="Source\Public\Version.h" />
     <ClInclude Include="Source\Public\Config.h" />
     <ClInclude Include="Source\Public\Bridges.h" />
     <ClInclude Include="Source\Public\Discord.h" />
     <ClInclude Include="Source\Public\Store.h" />
+    <ClInclude Include="Source\Public\Precinct.h" />
+    <ClInclude Include="Source\Public\Marquee.h" />
+    <ClInclude Include="Source\Public\Shorthand.h" />
+    <ClInclude Include="Source\Public\Lineup.h" />
+    <ClInclude Include="Source\Public\Quarry.h" />
     <ClInclude Include="Source\Public\Game.h" />
+    <ClInclude Include="Source\Public\Warrant.h" />
+    <ClInclude Include="Source\Public\Docket.h" />
     <ClInclude Include="Source\Public\Hooks.h" />
     <ClInclude Include="Source\Public\Commands.h" />
   </ItemGroup>
@@ -76,7 +87,7 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)Source\Public;$(SolutionDir)..\..\..\AsaApi\AsaApi\Core\Public;$(SolutionDir)..\..\..\AsaApi\AsaApi\Core\Public\API\UE;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Source\Public;$(SolutionDir)..\..\Shared;$(SolutionDir)..\..\..\AsaApi\AsaApi\Core\Public;$(SolutionDir)..\..\..\AsaApi\AsaApi\Core\Public\API\UE;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Link>

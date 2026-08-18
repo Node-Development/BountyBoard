@@ -1,12 +1,59 @@
 {
+  "Language": "en",
+  "LangAutoFill": true,
+  "SenderName": "",
   "General": {
     "Debug": false,
     "AutosaveSeconds": 30
   },
+  "Server": {
+    "Name": "",
+    "NameFromParams": [
+      "-ServerName=",
+      "-serverkey=",
+      "-clustermap=",
+      "?SessionName="
+    ],
+    "UseSessionName": false,
+    "Id": ""
+  },
+  "Cluster": {
+    "Enabled": true,
+    "SharedPath": "",
+    "FolderName": "BountyBoard",
+    "HeartbeatSeconds": 30,
+    "StaleAfterSeconds": 180,
+    "ShowOtherMapsInGame": true
+  },
+  "Board": {
+    "Enabled": true,
+    "WebhookURL": "",
+    "EveryMinutes": 5,
+    "MaxRowsPerMap": 5,
+    "MaxMaps": 12,
+    "PostWhenEmpty": true
+  },
   "Commands": {
     "BountyCMD": "/bounty",
     "TopCMD": "/bountytop",
-    "MineCMD": "/mybounty"
+    "MineCMD": "/mybounty",
+    "FindCMD": "/bountywho"
+  },
+  "Targeting": {
+    "MatchCharacterName": true,
+    "MatchPlatformName": true,
+    "MatchTribeName": true,
+    "MatchOldNames": true,
+    "AllowOffline": true,
+    "OfflineDays": 30,
+    "FuzzyTypos": true,
+    "MaxTypos": 2,
+    "MinTypoLength": 3,
+    "ConfirmNearMiss": true,
+    "ShowChoices": 5,
+    "PickSeconds": 90,
+    "RevengeTarget": true,
+    "RevengeMinutes": 30
   },
   "Bounty": {
     "MinBounty": 100,
@@ -20,19 +67,54 @@
     "AnnounceMostWanted": true,
     "AnnounceMostWantedMinutes": 15,
     "ListCount": 10,
-    "PingPoolAtOrAbove": 100000
+    "PingPoolAtOrAbove": 100000,
+    "AllowHouseBounties": true
+  },
+  "Levels": {
+    "Enabled": true,
+    "MinTargetLevel": 0,
+    "MaxTargetLevel": 0,
+    "MinPlacerLevel": 0,
+    "MaxLevelsBelowPlacer": 0,
+    "WhenLevelUnknown": "allow",
+    "CheckOnKill": true,
+    "RefreshSeconds": 60,
+    "RememberDays": 30
   },
   "Permissions": {
     "Enabled": true,
-    "AdminPermission": "BountyBoard.Admin"
+    "AdminPermission": "BountyBoard.Admin",
+    "CheckAdminConsole": false
   },
   "ArkShop": {
-    "Enabled": true
+    "Enabled": true,
+    "Provider": "Auto"
   },
-  "Discord": {
-    "Enabled": false,
-    "WebhookURL": "",
-    "Username": "BountyBoard",
-    "ServerName": "My ARK Server"
+  "Panel": {
+    "Enabled": true,
+    "RowsPerPage": 10,
+    "TopCount": 10,
+    "BuffTag": "NordBotsUIBuff",
+    "BuffPath": "NordBotsUI/Buff_NordBotsUI",
+    "SingletonPath": "Blueprint'/NordBotsUI/NordBotsUI_Singleton.NordBotsUI_Singleton'",
+    "RequireHandshake": false
+  },
+  "ApiUtilsMod": {
+    "Enabled": true,
+    "BackdropColor": [
+      0.0,
+      0.0,
+      0.0,
+      0.55
+    ],
+    "ScreenPosition": "Center",
+    "TextAlign": "Center",
+    "TextScale": 1.0,
+    "MessageSeconds": 6.0,
+    "AlsoShowInChat": true
+  },
+  "MapName": {
+    "Pretty": true,
+    "Overrides": {}
   }
 }

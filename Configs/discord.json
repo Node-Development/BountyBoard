@@ -1,0 +1,15 @@
+{
+  "Enabled": false,
+  "WebhookURL": "",
+  "Username": "BountyBoard",
+  "ServerName": "My ARK Server",
+  "Speaker": "",
+  "Posts": {
+    "Boot": "speaker",
+    "Placed": "all",
+    "Claimed": "all",
+    "Expired": "all",
+    "CalledOff": "all",
+    "Hold": "speaker"
+  }
+}

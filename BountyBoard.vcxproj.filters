@@ -22,13 +22,21 @@
     <ClInclude Include="Source\Public\Bridges.h"><Filter>Source\Public</Filter></ClInclude>
     <ClInclude Include="Source\Public\Discord.h"><Filter>Source\Public</Filter></ClInclude>
     <ClInclude Include="Source\Public\Store.h"><Filter>Source\Public</Filter></ClInclude>
+    <ClInclude Include="Source\Public\Precinct.h"><Filter>Source\Public</Filter></ClInclude>
+    <ClInclude Include="Source\Public\Marquee.h"><Filter>Source\Public</Filter></ClInclude>
+    <ClInclude Include="Source\Public\Shorthand.h"><Filter>Source\Public</Filter></ClInclude>
+    <ClInclude Include="Source\Public\Lineup.h"><Filter>Source\Public</Filter></ClInclude>
+    <ClInclude Include="Source\Public\Docket.h"><Filter>Source\Public</Filter></ClInclude>
+    <ClInclude Include="Source\Public\Quarry.h"><Filter>Source\Public</Filter></ClInclude>
     <ClInclude Include="Source\Public\Game.h"><Filter>Source\Public</Filter></ClInclude>
+    <ClInclude Include="Source\Public\Warrant.h"><Filter>Source\Public</Filter></ClInclude>
     <ClInclude Include="Source\Public\Hooks.h"><Filter>Source\Public</Filter></ClInclude>
     <ClInclude Include="Source\Public\Commands.h"><Filter>Source\Public</Filter></ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="Configs\config.json"><Filter>Configs</Filter></None>
-    <None Include="Configs\config-commented.json"><Filter>Configs</Filter></None>
+    <None Include="Configs\discord.json"><Filter>Configs</Filter></None>
+    <None Include="Configs\config-commented.jsonc"><Filter>Configs</Filter></None>
     <None Include="Configs\PluginInfo.json"><Filter>Configs</Filter></None>
     <None Include="Configs\version.json"><Filter>Configs</Filter></None>
     <None Include="vcpkg.json" />

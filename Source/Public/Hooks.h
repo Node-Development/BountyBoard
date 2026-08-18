@@ -2,6 +2,7 @@
 
 #include "BountyBoard.h"
 #include "Game.h"
+#include "Docket.h"
 
 namespace BountyBoard::Sig
 {
@@ -24,10 +25,13 @@ namespace BountyBoard::Hooks
         try { AsaApi::GetHooks().SetHook(Sig::Die, &Hook_AShooterCharacter_Die, &AShooterCharacter_Die_original); }
         catch (const std::exception& e)
         { Log::GetLog()->error("I could not hook the death event. Here is what broke: {}. Bounties can still be placed but I can not pay them out.", e.what()); }
+
+        NordPanel::Wire();
     }
 
     inline void Remove()
     {
         try { AsaApi::GetHooks().DisableHook(Sig::Die, &Hook_AShooterCharacter_Die); } catch (...) {}
+        NordPanel::Unwire();
     }
 }

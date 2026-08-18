@@ -1,0 +1,616 @@
+{
+  // Hey there. This is the BountyBoard guidebook for config.json.
+  // The notes below mean the server can not read this file, so please leave
+  // it be and make your changes over in config.json.
+
+  // Language: which language BountyBoard talks in. It reads lang/<code>.json next to
+  // this config, so "en" loads lang/en.json. Want another language? Copy lang/en.json
+  // to lang/es.json (or any code you like), change the text on the right of each line,
+  // keep every {curly} tag just as it is, then set Language to "es". If a file or a
+  // line is missing, it falls back to English, so nothing ever shows up blank. Feel
+  // free to swap lang files with other server owners.
+  "Language": "en",
+
+  // LangAutoFill: tops your language file up after an update.
+  // A new build usually brings a few new lines. Your file will not have them, so with
+  // this on I add just the missing ones and leave everything you wrote exactly as it
+  // is. I save a .bak of your old file before I write anything.
+  // Your server never breaks without this, since a missing line falls back to my
+  // built in English. It only saves you from working out what is new by hand.
+  // Turn it off if you would rather I never wrote to your files.
+  "LangAutoFill": true,
+
+  // SenderName: the label before the colon on my chat lines.
+  // Empty ("") keeps ARK's own "(SERVER):" prefix exactly as it is now. That is default.
+  // Any other value swaps in a named line, so "The Island" reads "The Island: ...".
+  // I keep the message colour when I do that, so nothing goes white on you.
+  // You can use {map} for the map name and {server} for the ServerName from discord.json,
+  // for example "[{server}]" reads "[My ARK Server]: ...".
+  // This only affects chat lines. The pop up box has no room for a name.
+  "SenderName": "",
+
+  "General": {
+    // Debug: flip this to true and BountyBoard chatters more in ArkApi.log. Keep it false day to day.
+    "Debug": false,
+
+    // AutosaveSeconds: how often the plugin saves bounty data to disk. 30 is fine.
+    "AutosaveSeconds": 30
+  },
+
+  // ===========================================================================
+  // RUNNING A CLUSTER? READ THIS BIT FIRST.
+  //
+  // If you run one map, you can skip Server, Cluster and Board entirely. They
+  // are already set up to do the right thing and you will not notice them.
+  //
+  // If you run several maps that all point at the same Discord channel, this is
+  // the part that stops nine restart posts every morning and gives you one
+  // board with every map on it. Three settings blocks, in the order you meet
+  // them:
+  //   Server   who this map says it is
+  //   Cluster  how the maps find each other
+  //   Board    the single board post in Discord
+  // The short version: you can copy the SAME config.json to all nine maps and
+  // it all just works, because each one works out its own name from the
+  // launch line.
+  // ===========================================================================
+
+  // Server: who this map is. I need a name so nine maps do not all call
+  // themselves the same thing.
+  "Server": {
+    // Name: type a name here and I use it, full stop. The catch is that this
+    // means a different config.json per map, which is the thing most people
+    // are trying to get away from. Leave it empty and I work it out myself
+    // using the settings below.
+    "Name": "",
+
+    // NameFromParams: bits of your server launch line to look at, in order. The
+    // first one I find wins. I read the real launch line the server was
+    // started with, so ONE config.json can go to all nine maps and each one
+    // still knows who it is.
+    // Say your Island server starts with  -ServerName=TheIsland  then I call
+    // this map TheIsland. Your Rag server has -ServerName=Ragnarok, so that one
+    // calls itself Ragnarok. Same file, two names.
+    // Already running ArkShop? Then you almost certainly have -serverkey= on
+    // your launch line already, and that is in the list below, so this works
+    // for you today with nothing to change.
+    // ?SessionName= is in there too, which is the name in your launch line that
+    // players see in the server browser.
+    // Add your own if your host uses a different word. Keep the = on the end.
+    "NameFromParams": ["-ServerName=", "-serverkey=", "-clustermap=", "?SessionName="],
+
+    // UseSessionName: if none of the above turn up, read the session name out of
+    // the running game instead. This is off by default on purpose. It reads a
+    // spot in the game's memory, and a big ARK update can move that spot, so I
+    // would rather fall back to the map name, which is always safe.
+    "UseSessionName": false,
+
+    // Id: the short name I use for this map's file in the shared folder. Leave
+    // it empty and I make one from the name above, so "The Island" becomes
+    // "the-island". Only set this if two maps somehow end up with the same one.
+    "Id": ""
+  },
+
+  // Cluster: how the maps see each other's bounties. This is what turns nine
+  // separate boards into one.
+  "Cluster": {
+    // Enabled: true lets this map read and write the shared folder. Turn it off
+    // and this map goes back to keeping its own board to itself.
+    "Enabled": true,
+
+    // SharedPath: a folder that every map on your cluster can reach. Each map
+    // drops a small file in there saying what it has, and reads what the others
+    // dropped. That is the whole trick.
+    // Leave this EMPTY and I use the cluster folder ARK already gave you, the
+    // one from -ClusterDirOverride= on your launch line. If you run a cluster
+    // you already have that, so empty is the right answer for almost everyone.
+    // Only fill this in if you do not use a cluster folder but your maps still
+    // share a drive. Example: "C:/ArkShared/BountyBoard"
+    // No shared folder anywhere? Then leave it empty, this quietly stays off,
+    // and every map keeps its own board. Nothing breaks.
+    "SharedPath": "",
+
+    // FolderName: the folder I make inside the shared path. You should not need
+    // to touch this. It is here so you can run two separate clusters out of one
+    // shared drive without them mixing.
+    "FolderName": "BountyBoard",
+
+    // HeartbeatSeconds: how often each map writes what it has and reads what
+    // the others have. 30 seconds is plenty and costs nothing. Drop it to 10 if
+    // you want the shared board to feel snappier.
+    "HeartbeatSeconds": 30,
+
+    // StaleAfterSeconds: if a map has not checked in for this long I treat it as
+    // down and leave it off the board. 180 is three minutes, which rides out a
+    // restart without a map blinking off the list.
+    "StaleAfterSeconds": 180,
+
+    // ShowOtherMapsInGame: true and /bounty shows the whole cluster, with the
+    // map name on each line, so a player on Rag can see who is worth money on
+    // The Island. False keeps /bounty to this map only.
+    // Worth knowing: a bounty is still paid out by the map it was placed on. A
+    // player showing on this list from another map has to be killed over there.
+    // The map name on the line is what tells your players where to go.
+    "ShowOtherMapsInGame": true
+  },
+
+  // Board: the one bounty board post in Discord, for the whole cluster.
+  // Here is what it does. One map, and only one, puts up a single post listing
+  // every map's bounties. From then on it EDITS that same post instead of
+  // making a new one. So your channel gets one board that is always right,
+  // rather than a fresh post every few minutes. Pin it and you are done.
+  "Board": {
+    // Enabled: turn the cluster board off and on. Off means no board post, and
+    // your normal bounty placed and claimed posts carry on as usual.
+    "Enabled": true,
+
+    // WebhookURL: the channel the board lives in. Leave it EMPTY to use the same
+    // webhook as everything else over in discord.json.
+    // Fill it in when you want the board in its own tidy channel, say a
+    // #bounty-board that holds nothing but the board, while the busy place and
+    // claim posts go to #bounty-feed. That is the setup most people end up with.
+    "WebhookURL": "",
+
+    // EveryMinutes: how often the board is brought up to date. 5 is a good
+    // balance. Going below 2 is not worth it, Discord starts pushing back if you
+    // edit too often, and nobody is watching that closely.
+    "EveryMinutes": 5,
+
+    // MaxRowsPerMap: how many bounties to show per map before I write
+    // "and 4 more". 5 keeps the post readable on a phone.
+    "MaxRowsPerMap": 5,
+
+    // MaxMaps: the most maps to give their own block on the board. Any past this
+    // get rolled into the quiet line at the bottom. 12 covers most clusters.
+    "MaxMaps": 12,
+
+    // PostWhenEmpty: true keeps the board up even when nobody has a bounty, so
+    // the post never disappears and players know where to look. False takes the
+    // quiet days off.
+    "PostWhenEmpty": true
+  },
+
+  // Commands: what players type in chat. Change any word you like, or make one "" to switch it off.
+  "Commands": {
+    "BountyCMD": "/bounty",     // place a bounty, or type it alone to see the list.
+    "TopCMD": "/bountytop",     // show the best bounty hunters.
+    "MineCMD": "/mybounty",     // show bounties on you and bounties you placed.
+    "FindCMD": "/bountywho"     // look a player up before you spend anything.
+  },
+
+  // ===========================================================================
+  // Targeting: how I work out who a player means when they type a name.
+  //
+  // This is the part that used to trip people up. A player would type a name they
+  // read in chat, I would not find it, and they would think the plugin was broken.
+  // Now /bounty takes any of these:
+  //
+  //   /bounty Dave 500            their survivor name, the one over their head
+  //   /bounty SteamDave 500       their account name, the one in the join message
+  //   /bounty 0002abc...def 500   their EOS id, always exact
+  //   /bounty id:123456789 500    their ARK player id, the number in ListPlayers
+  //   /bounty char:Dave 500       only look at survivor names
+  //   /bounty name:Dave 500       only look at account names
+  //   /bounty tribe:Wolves 500    everyone in that tribe, then pick one
+  //   /bounty "Big Dave" 500      quotes, for a name that ends in a number
+  //   /bounty 500 Dave            points first, if that is how they think
+  //   /bounty 1k Dave             1k is 1000, 2.5k is 2500, 1m is a million
+  //   /bounty last 500            whoever just killed them
+  //   /bounty #2 500              the second player from the list I showed them
+  //
+  // I also read past the fancy stuff. A name written with accents, with Cyrillic or
+  // Greek letters that look like ours, with the wide letters, with the circled ones,
+  // with the fancy math letters, or dressed up as xX_Dave_Xx, all still come back to
+  // "dave". So does 5n4k3 for snake. Nobody has to work out how to type it.
+  "Targeting": {
+    // MatchCharacterName: match on the survivor name, the one floating over their head
+    // and the one in the tribe log. This is the name players actually read, so leave
+    // it true. Turning it off is how the old version behaved.
+    "MatchCharacterName": true,
+
+    // MatchPlatformName: match on the account name (Steam, Xbox, PlayStation). This is
+    // the name in the join and leave messages.
+    "MatchPlatformName": true,
+
+    // MatchTribeName: let a tribe name find its members. Handy for "put a price on
+    // anyone in the Wolves". I score tribe hits below real names, so a player called
+    // Wolves always wins over a tribe called Wolves.
+    "MatchTribeName": true,
+
+    // MatchOldNames: keep matching a player by the name they used to have. I remember
+    // the last three names each player wore. Someone renames to duck a bounty, their
+    // old name still finds them.
+    "MatchOldNames": true,
+
+    // AllowOffline: let a player put a price on someone who is not online. The bounty
+    // waits for them. Set it to false if you only want live targets, and I will say so
+    // in plain words instead of pretending the player does not exist.
+    "AllowOffline": true,
+
+    // OfflineDays: how far back I look for offline players. 30 means someone who has
+    // not been on in a month drops out of the search. 0 means never drop anyone.
+    "OfflineDays": 30,
+
+    // FuzzyTypos: catch spelling slips. Someone types Dob and I find Bob.
+    "FuzzyTypos": true,
+
+    // MaxTypos: how many letters can be wrong before I stop trying. 2 is a good
+    // balance. 1 is strict. 3 starts matching names that are nothing alike.
+    // I also scale this by how long the name is, so a short name never gets two
+    // letters of slack. Dob finds Bob, but Dob will never find Cat.
+    "MaxTypos": 2,
+
+    // MinTypoLength: do not guess at anything shorter than this. With 3, "Bo" will
+    // never turn into "Bob", because two letter names are too easy to get wrong.
+    "MinTypoLength": 3,
+
+    // ConfirmNearMiss: when the best I have is a spelling guess, ask before I spend
+    // anyone's points. The player gets "nobody here is called Dob, the closest is Bob"
+    // and picks with #1. Set it to false and I will just place it on the closest name
+    // and tell them what I did.
+    "ConfirmNearMiss": true,
+
+    // ShowChoices: how many players I list when more than one could be right.
+    "ShowChoices": 5,
+
+    // PickSeconds: how long that numbered list stays good for. After this the #1 pick
+    // goes stale and they search again.
+    "PickSeconds": 90,
+
+    // RevengeTarget: turn on /bounty last, which puts a price on whoever just killed
+    // them. No typing a name at all, and it is the moment people most want a bounty.
+    "RevengeTarget": true,
+
+    // RevengeMinutes: how long after a death "last" still points at the killer.
+    "RevengeMinutes": 30
+  },
+
+  // Bounty: the rules.
+  "Bounty": {
+    // MinBounty and MaxBounty: the smallest and biggest points a player can put on one bounty.
+    "MinBounty": 100,
+    "MaxBounty": 100000,
+
+    // BlockSameTribe: set to true so a kill between tribe mates does not pay out. This
+    // stops a tribe from farming its own bounties.
+    "BlockSameTribe": true,
+
+    // BlockSelf: set to true so a player can not put a bounty on themselves.
+    "BlockSelf": true,
+
+    // HouseCutPct: the share the server keeps when a bounty is paid. 0.0 means the killer
+    // gets the whole pot. 0.1 means the server keeps 10 percent and the killer gets 90.
+    "HouseCutPct": 0.0,
+
+    // NotifyTarget: set to true to warn a player when a bounty is placed on them. Set it
+    // to false for stealth bounties, where the target does not know they are hunted.
+    "NotifyTarget": true,
+
+    // AnnounceToAll: set to true to tell the whole server when a bounty is placed.
+    "AnnounceToAll": true,
+
+    // ExpireHours: how long a bounty lasts before it is refunded to the placers.
+    // 0 means bounties never expire. 48 means a bounty that no one claims in two days
+    // gives the points back.
+    "ExpireHours": 0,
+
+    // AnnounceMostWanted: set to true to call out the biggest open bounty now and then.
+    "AnnounceMostWanted": true,
+
+    // AnnounceMostWantedMinutes: how often the most wanted call out runs, in minutes.
+    // 15 means every 15 minutes. Set AnnounceMostWanted to false to turn it off.
+    "AnnounceMostWantedMinutes": 15,
+
+    // ListCount: how many rows the /bounty list and /bountytop show.
+    "ListCount": 10,
+
+    // PingPoolAtOrAbove: when a claimed bounty pot is this big or bigger, the Discord post
+    // adds an @here ping. Set it very high to never ping.
+    "PingPoolAtOrAbove": 100000,
+
+    // AllowHouseBounties: lets your staff put up a bounty that the server pays for, with
+    // BountyBoard.Place on the console or over RCON. Nobody is charged, so the points are
+    // made out of thin air when the killer collects. That is fine for a weekly manhunt or
+    // a "catch the cheater" event, and it is worth knowing about if you watch your economy
+    // closely. Set it to false and staff must always name a player to charge with
+    // --from <eos>, so no new points ever enter your shop.
+    "AllowHouseBounties": true
+  },
+
+  // Levels: who is allowed to be hunted. This is how you keep new players out of the
+  // bounty game while they are still finding their feet.
+  // Every number here is a whole player level, the one you see next to their name.
+  // Leave a setting at 0 and I skip that rule. With all four at 0 nothing changes and
+  // the board behaves exactly like it always did.
+  "Levels": {
+    // Enabled: the master switch. Set it to false and I ignore every rule below,
+    // even if you left numbers in them. Handy for turning protection off for one
+    // weekend event without losing your settings.
+    "Enabled": true,
+
+    // MinTargetLevel: the lowest level a player can be and still have a bounty put on
+    // them. This is the newbie shield for your board.
+    // Want to keep levels 1 to 25 out of it? Put 26 here. Anyone at level 25 or under
+    // can not be hunted, and I tell the person trying why.
+    // 0 means no floor, anyone can be hunted.
+    "MinTargetLevel": 0,
+
+    // MaxTargetLevel: the highest level a player can be and still be hunted.
+    // Most servers leave this at 0. It is here for the odd setup where you want the
+    // board to be a mid game thing only, so your level 150 veterans are left out of it.
+    // Example: 100 means nobody over level 100 can have a bounty on them.
+    // 0 means no ceiling.
+    "MaxTargetLevel": 0,
+
+    // MinPlacerLevel: how high a player must be before they are allowed to put a bounty
+    // on anyone. This stops someone making a fresh throwaway character just to place
+    // bounties. 0 means anyone can place one.
+    "MinPlacerLevel": 0,
+
+    // MaxLevelsBelowPlacer: the biggest level drop allowed between the person placing
+    // and the person being hunted. This is the anti bullying rule.
+    // Example: 30 means a level 100 player can not put a bounty on anyone under level 70.
+    // They can still hunt anyone at or above them. 0 turns the rule off.
+    "MaxLevelsBelowPlacer": 0,
+
+    // WhenLevelUnknown: what I do when I have never seen a player's level. That happens
+    // for someone who has not been online since you installed this update.
+    // "allow" lets the bounty through, which is the friendly setting.
+    // "block" turns it away until I have seen them in game once.
+    // I learn a level the moment a player is online, and I keep it, so this only ever
+    // matters in the first few days.
+    "WhenLevelUnknown": "allow",
+
+    // CheckOnKill: check the rules again at the moment the target dies, not only when
+    // the bounty went up. Leave this true. It matters when you raise MinTargetLevel
+    // later on: any bounty sitting on a player who is now protected gets called off and
+    // the points go back to whoever put them up, instead of paying out under your old
+    // rules. Set it to false if you would rather every bounty pay out no matter what.
+    "CheckOnKill": true,
+
+    // RefreshSeconds: how often I look around the server and write down everyone's
+    // level. 60 is once a minute and costs nothing. Turn it down to 15 if you run a lot
+    // of fast levelling. 0 stops the sweep, and then I only learn a level when someone
+    // places a bounty or dies.
+    "RefreshSeconds": 60,
+
+    // RememberDays: how long I keep a level for a player who has stopped playing. This
+    // is what lets your staff put a bounty on someone who is offline. 30 days is plenty.
+    // Anyone with an open bounty is always kept, no matter how long ago that was.
+    "RememberDays": 30
+  },
+
+  // Permissions: gate who can place a bounty. Needs the Permissions plugin.
+  "Permissions": {
+    // Enabled: turn this off and anyone can place a bounty, no Permissions check at all.
+    // When it is true and the Permissions plugin is installed, a player needs the
+    // "BountyBoard.Use" node. Grant it to your Default group, or normal players can not
+    // place a bounty. Admin groups with a wildcard already have it.
+    "Enabled": true,
+
+    // AdminPermission: the node someone needs to run the staff commands from the in game
+    // console. It only does anything when CheckAdminConsole below is true.
+    "AdminPermission": "BountyBoard.Admin",
+
+    // CheckAdminConsole: set this to true and an admin typing BountyBoard.Place in the
+    // in game console needs the node above, on top of their normal admin access.
+    // Use it when you have junior staff with cheats who should not be handing out
+    // bounties. RCON is never checked, because anyone with your RCON password already
+    // has the keys to the whole server.
+    // Leave it false and any admin with console access can run the staff commands.
+    "CheckAdminConsole": false
+  },
+
+  // ArkShop: the points economy. Two shop plugins can hold your points, ArkShop and
+  // WShop, and this block works with either one. When it is on and a shop is loaded,
+  // bounties are paid in that shop's points. When it is off or no shop is running, the
+  // plugin keeps its own point count per player so it still runs.
+  "ArkShop": {
+    // Enabled: true lets me use your shop for bounty points. False keeps my own count.
+    "Enabled": true,
+
+    // Provider: which shop plugin holds the points.
+    //   "Auto"    I look for ArkShop first, then WShop, and use the one that is running.
+    //   "ArkShop" only talk to ArkShop.dll.
+    //   "WShop"   only talk to WShop.dll.
+    // Auto suits most servers. Pin it to one name if you run both and want to be sure
+    // which set of points the bounties come out of.
+    "Provider": "Auto"
+  },
+
+  // Discord: everything about my webhooks now lives in discord.json, right next to
+  // this file, cluster post routing included. The keys moved as they were:
+  // Enabled, WebhookURL, Username, ServerName, Speaker, Posts.
+  // The Board block above keeps its own WebhookURL, because that one belongs to the
+  // board feature. If discord.json is missing I write one at boot, and a Discord
+  // block still in config.json keeps working underneath, discord.json winning.
+
+  // Panel: gives the board a real window in game with buttons, instead of lines of chat.
+  // This needs the free "NordBots UI" mod on your server. Put its mod id in your mod
+  // list and restart. Your players get it on their own when they join, they do not
+  // have to go and fetch it.
+  // The mod is your call. Without it nothing breaks and every command below still
+  // works by typing it in chat. It helps everyone, and it helps console players the
+  // most, because typing "/bounty place Steve 5000" on a controller keyboard is
+  // painful and most of them just give up.
+  "Panel": {
+
+    // Enabled: true lets me look for the mod and send windows to it.
+    // Set it to false and I never even look, which is what you want if you are not
+    // running the mod. Nothing else changes either way.
+    "Enabled": true,
+
+    // RowsPerPage: how many bounties fit on one page of the window.
+    // A bigger number means less clicking, but the window gets tall and the message
+    // that carries it gets long. 10 is a good middle. Anything over 12 is trimmed back
+    // to 12 for you. A smaller number like 5 suits a small screen or a busy board.
+    // Nobody ever gets cut off by this. Whatever does not fit goes on the next page
+    // and the window grows a < and a > button to walk through them.
+    "RowsPerPage": 10,
+
+    // TopCount: the same thing for the Top Hunters window.
+    // It is a separate setting so you can keep a short tidy board and still show a
+    // proper top 10 leaderboard, or the other way round. Capped at 12 as well, and it
+    // pages with < and > just like the board does.
+    "TopCount": 10,
+
+    // The three below only matter while the mod is being built. Leave them alone if
+    // you just installed the mod from the workshop and everything works.
+    //
+    // Stuck? Run BountyBoard.Panel on your console or over RCON. It walks the whole
+    // chain in order and tells you which link is broken. Add a player name
+    // (BountyBoard.Panel Dave) and it also lists every buff that player is wearing,
+    // with the tag and the folder each one came from. Those two values are exactly
+    // what the next two settings want.
+
+    // BuffTag: the custom tag on the mod's buff. Everything I draw travels through
+    // that buff, so this is the most important setting here. Copy the tag from the
+    // BountyBoard.Panel listing, or set the tag in the dev kit to match this.
+    "BuffTag": "NordBotsUIBuff",
+
+    // BuffPath: my backup way of finding that same buff. A brand new mod buff often
+    // has no tag on it at all, and then there is nothing for BuffTag to match. So if
+    // the tag finds nothing, I look for a buff whose folder holds this text instead.
+    // The BountyBoard.Panel listing prints the folder of every buff a player wears,
+    // so copy the mod's one in here. Leave it empty to only ever match on the tag.
+    "BuffPath": "NordBotsUI/Buff_NordBotsUI",
+
+    // SingletonPath: where the mod's singleton actor lives. I read the mod's version
+    // number off it so a stale mod cannot draw a broken window. If your mod folder is
+    // named something else, put the real path here. The folder shown in the
+    // BountyBoard.Panel buff listing is the one you want.
+    "SingletonPath": "Blueprint'/NordBotsUI/NordBotsUI_Singleton.NordBotsUI_Singleton'",
+
+    // RequireHandshake: what I do when the mod never tells me which version it speaks.
+    // I look for an int called NB_ProtocolVersion in two places, the singleton above
+    // first, then the mod's buff itself. A mod carrying that value on its buff needs
+    // no singleton at all.
+    // If I read a version and it does not match mine, I always refuse to draw and say
+    // so in the log. That part is not optional and this setting cannot turn it off.
+    // This setting only covers the case where there is no version to read anywhere.
+    // false (the default) means I send the window anyway. That is safe, because every
+    // panel carries its own version number inside it and the mod is built to ignore a
+    // panel it does not understand. You get one note in the log and nothing else.
+    // true means I refuse to draw anything until the mod tells me its version. Use it
+    // if you would rather have silence than a window from a mod you cannot identify.
+    "RequireHandshake": false
+  },
+
+  // ApiUtilsMod: shows bounty news in a proper on screen box, so a player who is being
+  // hunted actually sees it. This needs the free "ASA API Utils" mod on your server.
+  // Download: https://www.curseforge.com/ark-survival-ascended/mods/asa-api-utils
+  // Put mod id 955333 in your mod list, restart, done.
+  // The mod is your call. Without it every bounty message still lands, just as plain
+  // text. ArkApi.log will mention the mod is missing. That is a note, not a problem.
+  "ApiUtilsMod": {
+    // Enabled: leave this true and I use the mod's box when the mod is running.
+    // Flip it to false to stay on plain game text no matter what is installed.
+    "Enabled": true,
+
+    // BackdropColor: the box drawn behind the words, as [red, green, blue, solid].
+    // Every number runs 0.0 to 1.0. The last one is how solid the box is, so 0.0 is
+    // no box at all and 1.0 is a wall of color. 0.55 black is a good middle.
+    // Try [0.0, 0.1, 0.3, 0.7] if you want a deep blue box instead.
+    "BackdropColor": [0.0, 0.0, 0.0, 0.55],
+
+    // ScreenPosition: which side of the screen the box shows up on.
+    // "Left", "Center", or "Right". Most owners keep Center.
+    "ScreenPosition": "Center",
+
+    // TextAlign: which way the words sit inside the box. "Left", "Center", "Right".
+    // Left reads better for a long list. Center looks better for one short line.
+    "TextAlign": "Center",
+
+    // TextScale: the text size. 1.0 is normal, 1.4 is big and hard to miss,
+    // 0.7 is small and stays out of the player's way.
+    "TextScale": 1.0,
+
+    // MessageSeconds: seconds the box stays before it fades away. 6.0 suits a short
+    // line. Push it to 12.0 if players tell you they miss things. Drop it to 3.0 if
+    // you feel it hangs around.
+    "MessageSeconds": 6.0,
+
+    // AlsoShowInChat: true sends a plain chat line next to the pop up, so the words stay
+    // in the chat log after the box fades. Handy for anything a player may want to read
+    // again. The cost is that every message appears twice, as a box and as a chat line.
+    // Set it to false for the box on its own.
+    "AlsoShowInChat": true
+  },
+
+  // MapName: makes the map name readable wherever I show it, including the {map} tag.
+  // The game hands me a level file name like "TheIsland_WP", so I clean it up to
+  // "The Island" before anyone sees it.
+  "MapName": {
+    // Pretty: leave true and I strip the "_WP" ending and put spaces between the
+    // words, turning "CrystalIsles_WP" into "Crystal Isles". False shows it raw.
+    "Pretty": true,
+
+    // Overrides: your own name for any map. Put the raw level name on the left and
+    // the name you want on the right. This beats Pretty every time, so it is the
+    // way to handle mod maps. Example:
+    //   "Overrides": { "Svartalfheim_WP": "Svartalfheim" }
+    "Overrides": {}
+  }
+
+  // How to place a bounty: type the command, the player name, then the points.
+  // For example  /bounty John 5000  puts 5000 points on John. If two players add to the
+  // same target, the pot grows. The killer gets the whole pot, minus the house cut.
+  // A player name with spaces works too, put the points last:  /bounty Big John 5000
+
+  // ---------------------------------------------------------------------------
+  // Staff commands. Every one of these works in the in game console and over RCON,
+  // and they both answer the same way. RCON is how a Discord bot or a web panel
+  // drives the board.
+  //
+  //   BountyBoard.Place <player|eos> <points> [options]
+  //   BountyBoard.Remove <player|eos> [--void]
+  //   BountyBoard.List [rows] [--page 2]
+  //   BountyBoard.Info <player|eos>
+  //   BountyBoard.Level <player|eos>
+  //   BountyBoard.Top [rows]
+  //   BountyBoard.Hold <on|off|state>
+  //   BountyBoard.Wanted
+  //   BountyBoard.Cluster             who am I, who else is up, am I the speaker
+  //   BountyBoard.Board               push the cluster board to Discord now
+  //   BountyBoard.Export
+  //   BountyBoard.Reload
+  //   BountyBoard.TestDiscord
+  //   BountyBoard.Clear <eos>          the old name for Remove, still works
+  //
+  // You can name a player two ways. Their in game name works while they are online,
+  // and a partial name is fine. Their EOS id always works, online or not, which is
+  // what you want for banning a runner who logged off.
+  //
+  // Options you can add to Place:
+  //   --house            the server pays for it. This is what happens by default.
+  //   --from <eos>       charge a real player instead, so no new points are made.
+  //   --by <name>        who to credit in the log and in Discord, like --by JohnD.
+  //   --hours <n>        this bounty only lasts n hours, whatever ExpireHours says.
+  //   --reason <text>    why it went up. Put this last, it takes the rest of the line.
+  //   --silent           do not tell the whole server.
+  //   --stealth          do not warn the target. They find out the hard way.
+  //   --force            ignore the min, the max and the level rules just this once.
+  //   --ref <token>      a ticket number. If I ever see the same token twice I tell
+  //                      you what I said the first time instead of placing it again.
+  //                      A bot should always send one, so a retry can not double up.
+  //   --json             answer with one line of JSON instead of plain words. This is
+  //                      for bots and panels. Most of the commands take it.
+  //
+  // Example, a manhunt the server pays for, with a reason, that runs out in a day:
+  //   BountyBoard.Place Big John 25000 --by JohnD --hours 24 --reason base griefing
+  //
+  // BountyBoard.Hold on stops everything, new bounties and payouts both, and it stays
+  // that way across a restart. Use it before a wipe or during an event, then run
+  // BountyBoard.Hold off. Money already on the board is left alone.
+  //
+  // Setting a cluster up? Run BountyBoard.Cluster on each map. It tells you the
+  // name that map picked, where it got it from, the shared folder it found, and
+  // which other maps it can see. If a map says it is on its own when it should
+  // not be, that command is where the answer is.
+  //
+  // One more trick, and it needs no settings at all. A Discord webhook URL can
+  // have  ?thread_id=123456  stuck on the end, and the post lands in that thread
+  // instead of the channel. So you can keep one tidy #bounties channel with a
+  // thread per map, and point the Board block at the channel itself.
+  // ---------------------------------------------------------------------------
+}

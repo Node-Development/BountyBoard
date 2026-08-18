@@ -2,6 +2,7 @@
 
 #include "BountyBoard.h"
 #include "Version.h"
+#include "Precinct.h"
 #include "Requests.h"
 
 #include <string>
@@ -21,7 +22,30 @@ namespace BountyBoard::Notify
         std::vector<Cell> fields;
         bool pingHere = false;
         long long unix = 0;
+        std::string topic;
     };
+
+    inline std::string PostRule(const std::string& topic)
+    {
+        const nlohmann::json& block = section("Discord");
+        if (block.contains("Posts") && block["Posts"].is_object())
+        {
+            auto found = block["Posts"].find(topic);
+            if (found != block["Posts"].end() && found->is_string())
+                return Precinct::Quiet(found->get<std::string>());
+        }
+        return (topic == "Boot" || topic == "Hold") ? std::string("speaker") : std::string("all");
+    }
+
+    inline bool MayPost(const std::string& topic)
+    {
+        if (topic.empty()) return true;
+
+        const std::string how = PostRule(topic);
+        if (how == "off") return false;
+        if (how == "speaker") return Precinct::amSpeaker;
+        return true;
+    }
 
     inline long long NowUnix() { return static_cast<long long>(std::time(nullptr)); }
 
@@ -50,13 +74,23 @@ namespace BountyBoard::Notify
     {
         const std::string sv = str("Discord", "ServerName", "");
         std::string base = std::string("BountyBoard v") + PLUGIN_VERSION;
-        return sv.empty() ? base : (base + " | " + sv);
+        if (!sv.empty()) base += " | " + sv;
+        if (!Precinct::myName.empty() && Precinct::myName != sv) base += " | " + Precinct::myName;
+        return base;
     }
 
     inline void push(const std::string& webhookUrl, const Card& e)
     {
         if (!get<bool>("Discord", "Enabled", false) || webhookUrl.empty())
             return;
+
+        if (!MayPost(e.topic))
+        {
+            if (isDebug)
+                Log::GetLog()->info("I kept the {} post to myself. Your Posts setting says {} and I am {} the speaker.",
+                    e.topic, PostRule(e.topic), Precinct::amSpeaker ? "" : "not");
+            return;
+        }
 
         nlohmann::json fields = nlohmann::json::array();
         for (const auto& f : e.fields)
