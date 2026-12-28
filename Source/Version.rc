@@ -1,0 +1,31 @@
+#pragma code_page(65001)
+
+1 VERSIONINFO
+ FILEVERSION    0,0,27,0
+ PRODUCTVERSION 0,0,27,0
+ FILEFLAGSMASK  0x3fL
+ FILEFLAGS      0x0L
+ FILEOS         0x00040004L
+ FILETYPE       0x00000002L
+ FILESUBTYPE    0x00000000L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName",      "NordBots"
+            VALUE "FileDescription",  "Put a point bounty on any player and let whoever kills them grab the whole pot."
+            VALUE "FileVersion",      "0.0.27.0"
+            VALUE "InternalName",     "BountyBoard"
+            VALUE "LegalCopyright",   "© 2026 NordBots"
+            VALUE "OriginalFilename", "BountyBoard.dll"
+            VALUE "ProductName",      "BountyBoard"
+            VALUE "ProductVersion",   "0.0.27.0"
+            VALUE "Comments",         "Made by NordBots. Get support at https://nordbots.cc"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

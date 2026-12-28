@@ -7,6 +7,7 @@
 #include "Store.h"
 #include "Quarry.h"
 #include "Precinct.h"
+#include "Trail.h"
 #include "Bridges.h"
 #include "Discord.h"
 #include "Game.h"

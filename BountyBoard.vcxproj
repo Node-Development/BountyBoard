@@ -29,6 +29,7 @@
     <ClInclude Include="Source\Public\Discord.h" />
     <ClInclude Include="Source\Public\Store.h" />
     <ClInclude Include="Source\Public\Precinct.h" />
+    <ClInclude Include="Source\Public\Trail.h" />
     <ClInclude Include="Source\Public\Marquee.h" />
     <ClInclude Include="Source\Public\Shorthand.h" />
     <ClInclude Include="Source\Public\Lineup.h" />

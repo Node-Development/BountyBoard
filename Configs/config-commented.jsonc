@@ -130,8 +130,53 @@
     // The Island. False keeps /bounty to this map only.
     // Worth knowing: a bounty is still paid out by the map it was placed on. A
     // player showing on this list from another map has to be killed over there.
-    // The map name on the line is what tells your players where to go.
+    // The map name on the line is where the target is, not where the bounty was
+    // placed, as long as Tracking below is on.
     "ShowOtherMapsInGame": true
+  },
+
+  // Tracking: how I work out which map a hunted player is actually on.
+  //
+  // Before this existed, the Most Wanted call out named the map the bounty was
+  // placed on. So if you put a price on someone while they were on The Island
+  // and they moved to Ragnarok that night, I kept telling your whole cluster to
+  // look on The Island. Hunters wasted their time and the target walked free.
+  //
+  // Now every map writes down who it has seen and when, and drops that in the
+  // shared cluster folder next to its bounties. When I shout the Most Wanted I
+  // look that player up across the cluster and say where they really are: on a
+  // map right now, or where they were last seen if they are offline. If nobody
+  // in the cluster has ever seen them, I fall back to the old wording so the
+  // line is never blank.
+  //
+  // This only does anything when the Cluster block above is working. One map on
+  // its own has nowhere to transfer to.
+  "Tracking": {
+    // Enabled: false turns the whole thing off. I stop writing down sightings,
+    // and the call out goes back to naming the map the bounty was placed on.
+    // Turn it off if you would rather your hunters did their own detective work.
+    "Enabled": true,
+
+    // KeepHours: how long I hold on to a sighting of someone who is offline.
+    // 168 is one week. A player who has not logged in for longer than this drops
+    // out of my notes, so I stop sharing where they used to be. Lower it if you
+    // want a shorter memory, raise it on a quiet server where people play once a
+    // week. 0 means keep them until the file is cleaned out some other way.
+    "KeepHours": 168,
+
+    // ColdAfterHours: how old a sighting can be before I stop naming the map in
+    // public. 72 is three days. Inside that window the call out says "last seen
+    // on Ragnarok 2 days ago". Past it I say nothing about where they are,
+    // because sending twenty hunters to a map on three week old news is worse
+    // than saying nothing. Staff can still see the real answer with
+    // BountyBoard.Where. Set it to 0 to never go quiet.
+    "ColdAfterHours": 72,
+
+    // MaxRows: the most sightings one map puts in the shared folder. 200 is
+    // plenty for a busy cluster and keeps the file small, because every map
+    // reads every other map's file on every heartbeat. Newest sightings are kept
+    // first, so the cap only ever drops people nobody has seen in a while.
+    "MaxRows": 200
   },
 
   // Board: the one bounty board post in Discord, for the whole cluster.
@@ -496,6 +541,146 @@
     "RequireHandshake": false
   },
 
+  // PanelLook: how the window looks. Colors, the top lines, the background, and the
+  // little View button on every row. All of it rides on the same NordBots UI mod as
+  // the Panel block above.
+  // You need a NordBots UI mod from December 2026 or newer to see the colors. A player
+  // on an older mod is fine. They still get the window, it just draws in the plain
+  // colors it always had. Nothing breaks and nobody gets an error.
+  "PanelLook": {
+
+    // Enabled: true paints the window with the theme below.
+    // false sends no colors at all, so the window looks just like it did before this
+    // update. Use false if you liked the old look.
+    "Enabled": true,
+
+    // Theme: a ready made set of colors. Pick one word.
+    //   "Wanted"    warm gold and old paper, like a wanted poster. This is the default.
+    //   "Midnight"  cool blues with a pink and purple glow for the big bounties.
+    //   "Ember"     hot oranges and reds, like a camp fire.
+    //   "Frost"     pale ice blues and mint.
+    //   "Plain"     no theme colors. Only the colors you type in Colors below are used.
+    // Upper or lower case does not matter. If I do not know the word, I use Wanted and
+    // tell you once in the log.
+    "Theme": "Wanted",
+
+    // ShowHeader: true puts two lines at the very top of every window. The first is
+    // your server name. The second is the live pot, like "42,500 points on 7 heads".
+    // false leaves the top of the window the way the mod draws it by default.
+    "ShowHeader": true,
+
+    // HeatColors: true colors each row on the board by how big its bounty is, so the
+    // juicy targets jump out. The biggest bounty is always shown in the First color.
+    // false gives every row below the top one the same plain Row color.
+    "HeatColors": true,
+
+    // Heat: your own heat steps, if you want to pick the numbers yourself.
+    // Leave it empty, like [], and I work it out for you. A bounty worth 75 percent or
+    // more of the biggest one on the board gets the Hot color, 40 percent or more gets
+    // the Warm color, and the rest stay plain. That way it fits a small server and a
+    // rich server alike.
+    // To set your own, list a points number and a color for each step. Example:
+    //   "Heat": [
+    //     { "AtLeast": 5000,  "Color": "#FFB347" },
+    //     { "AtLeast": 25000, "Color": "#FF5533" },
+    //     { "AtLeast": 100000, "Color": "#FF2BD6" }
+    //   ]
+    // A bounty takes the color of the highest step it reaches. Bigger AtLeast numbers
+    // make a color harder to earn, smaller ones make it show up more often.
+    "Heat": [],
+
+    // PodiumColors: true gives first, second and third place on the Top Hunters window
+    // their own colors, gold, silver and bronze in the Wanted theme.
+    // false shows first place in gold and everyone else plain, like before.
+    "PodiumColors": true,
+
+    // MarkYourRows: true makes your own name stand out. If there is a price on your
+    // head, your row on the board turns the OnYou color and gets "(you)" after it.
+    // On Top Hunters your own row gets the same tag so you can find yourself fast.
+    // false treats your row like any other row.
+    "MarkYourRows": true,
+
+    // MoodBackdrop: true lets the background change with what is going on.
+    // A player with a price on their head sees the window tinted with BackdropHunted,
+    // which is red in most themes, so they know right away they are being hunted.
+    // When staff freeze the board, everyone sees the BackdropFrozen tint.
+    // false keeps the same Backdrop tint for everyone all the time.
+    "MoodBackdrop": true,
+
+    // ViewButtons: true puts a small View button on every bounty row. Press it and a
+    // wanted poster opens for that player. It shows the price, where they were last
+    // seen, how many players chipped in, your own share, the reason, and how long the
+    // bounty has left. It also has a Raise the price button, so a player can add
+    // points with two presses and no typing of names. Console players love this one.
+    // false hides the button and the poster. This one is not about color, so it works
+    // even when Enabled above is false.
+    "ViewButtons": true,
+
+    // BackdropImage: swap the background picture for one of your own.
+    // This must be the path of a texture that is already in the game, or in a mod that
+    // is in your server's mod list. Example:
+    //   "/MyMod/Textures/MyBackground.MyBackground"
+    // A web link will not work. A picture file on your server's disk will not work.
+    // If the path is wrong, players just see the normal NordBots background.
+    // Leave it empty, like "", to keep the normal picture.
+    "BackdropImage": "",
+
+    // Colors: change any single color without giving up the theme.
+    // Leave a line empty, like "", and the theme's color is used. Fill it in and yours
+    // wins. You can write a color three ways:
+    //   a web color code     "#33CCFF"      (add two more letters for see through,
+    //                                        so "#33CCFF80" is half see through)
+    //   a color word         "white", "grey", "red", "gold", "green", "blue", "orange"
+    //   exact numbers        "R=1,G=0.5,B=0.2"   each from 0 to 1, no spaces
+    // If a color is spelled wrong, that one piece just draws in its normal color.
+    "Colors": {
+      // Header: the server name line at the very top.
+      "Header": "",
+      // HeaderSmall: the small pot line under the server name.
+      "HeaderSmall": "",
+      // Title: the big title, like "Bounty Board".
+      "Title": "",
+      // SubTitle: the line under the big title.
+      "SubTitle": "",
+      // Row: a normal row.
+      "Row": "",
+      // Quiet: soft text for an empty board or a missing detail.
+      "Quiet": "",
+      // First, Second, Third: the top places. First is also the biggest bounty.
+      "First": "",
+      "Second": "",
+      "Third": "",
+      // Warm and Hot: the two heat colors for bigger bounties.
+      "Warm": "",
+      "Hot": "",
+      // OnYou: your own row when you are hunted, and the name on a wanted poster.
+      "OnYou": "",
+      // Yours: points you put on somebody else.
+      "Yours": "",
+      // Good: good news, like "nobody is hunting you" or a target who is online.
+      "Good": "",
+      // ButtonText: the words on the bottom buttons.
+      "ButtonText": "",
+      // Button: the background of the page and menu buttons. The color is laid over
+      // the button art, so it comes out a little darker. Go a shade brighter.
+      "Button": "",
+      // PlaceButton: the background of the buttons that spend points.
+      "PlaceButton": "",
+      // BackButton: the background of the Back to the board button.
+      "BackButton": "",
+      // RowButton: the word on the small View button.
+      "RowButton": "",
+      // Backdrop: a tint laid over the background picture. "white" means no tint.
+      // "#FFFFFF00" hides the picture so the window floats over the game.
+      // "#FFFFFF80" makes it half see through.
+      "Backdrop": "",
+      // BackdropHunted: the tint a hunted player sees. Needs MoodBackdrop true.
+      "BackdropHunted": "",
+      // BackdropFrozen: the tint everyone sees while the board is frozen.
+      "BackdropFrozen": ""
+    }
+  },
+
   // ApiUtilsMod: shows bounty news in a proper on screen box, so a player who is being
   // hunted actually sees it. This needs the free "ASA API Utils" mod on your server.
   // Download: https://www.curseforge.com/ark-survival-ascended/mods/asa-api-utils
@@ -613,4 +798,29 @@
   // instead of the channel. So you can keep one tidy #bounties channel with a
   // thread per map, and point the Board block at the channel itself.
   // ---------------------------------------------------------------------------
+
+  // Disclaimer / Transparency
+  //
+  // Hey! Lucas here. I want to be open with you about one thing: I use ChatGPT to
+  // help write the descriptions, logs, language files in my plugins. That means the notes in this file,
+  // the lines in the language file, and the messages you see in the log.
+  //
+  // Here is why. I am from Sweden, and English is not my first language. Asking
+  // ChatGPT to write a clear note takes me about ten seconds. Doing it all by hand
+  // would mean writing it in Swedish, running it through Google Translate, and then
+  // fixing every line myself. That takes ages, and you would still get worse English
+  // at the end of it.
+  // If you have any issues with me using ChatGPT to translate the text to proper English
+  // then I would encourage you to not use my plugins if ChatGPT offends you.
+  //
+  // Rest assured all of my plugins are hand coded by myself. I stand behind every one of my plugins.
+  // if something breaks, I am the one who fixes it. You do not have to
+  // take my word for it, either. All of my free plugins are fully open source, so
+  // you can read every line of the code yourself at https://github.com/Node-Development
+  // and see exactly what it does on your server.
+  //
+  // Got a question, or does something here not make sense? Come say hi on
+  // NordBots.cc. I am always happy to help.
+  //
+  // Lucas F
 }

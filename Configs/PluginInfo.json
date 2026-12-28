@@ -1,7 +1,7 @@
 {
   "FullName": "BountyBoard",
   "Description": "Put a point bounty on any player and let whoever kills them grab the whole pot. • Get Support @ NordBots.cc",
-  "Version": 0.23,
+  "Version": 0.27,
   "MinApiVersion": 2.01,
   "Dependencies": [
     "Permissions"

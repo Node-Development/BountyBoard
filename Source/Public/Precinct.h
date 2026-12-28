@@ -13,6 +13,9 @@
 
 #include <string>
 #include <vector>
+#include <unordered_map>
+#include <utility>
+#include <cstddef>
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
@@ -29,6 +32,13 @@ namespace BountyBoard::Precinct
         int level = 0;
     };
 
+    struct Mark
+    {
+        std::string eos;
+        long long at = 0;
+        bool on = false;
+    };
+
     struct Peer
     {
         std::string id;
@@ -37,6 +47,7 @@ namespace BountyBoard::Precinct
         long long at = 0;
         int online = 0;
         std::vector<Row> rows;
+        std::vector<Mark> trail;
     };
 
     struct WideRow
@@ -245,6 +256,67 @@ namespace BountyBoard::Precinct
         catch (...) { return 0; }
     }
 
+    inline std::vector<std::string> WhoIsOnline()
+    {
+        std::vector<std::string> here;
+        try
+        {
+            auto& u = AsaApi::GetApiUtils();
+            auto& list = u.GetWorld()->PlayerControllerListField();
+            for (TWeakObjectPtr<APlayerController> weak : list)
+            {
+                auto* pc = static_cast<AShooterPlayerController*>(weak.Get());
+                if (!pc) continue;
+                const std::string eos = u.GetEOSIDFromController(pc).ToStringUTF8();
+                if (!eos.empty()) here.push_back(eos);
+            }
+        }
+        catch (...) {}
+        return here;
+    }
+
+    inline nlohmann::json TrailCard()
+    {
+        nlohmann::json watch = nlohmann::json::array();
+        if (!get<bool>("Tracking", "Enabled", true)) return watch;
+
+        const long long now = Store::Now();
+        const long long keep = static_cast<long long>(get<int>("Tracking", "KeepHours", 168)) * 3600;
+        const int cap = get<int>("Tracking", "MaxRows", 200);
+
+        std::unordered_map<std::string, long long> when;
+        std::unordered_map<std::string, bool> up;
+
+        for (const auto& [eos, s] : Store::seen)
+        {
+            if (eos.empty() || s.at <= 0) continue;
+            if (keep > 0 && now - s.at > keep) continue;
+            when[eos] = s.at;
+            up[eos] = false;
+        }
+
+        for (const std::string& eos : WhoIsOnline())
+        {
+            when[eos] = now;
+            up[eos] = true;
+        }
+
+        std::vector<std::pair<long long, std::string>> order;
+        order.reserve(when.size());
+        for (const auto& [eos, at] : when) order.push_back({ at, eos });
+
+        std::sort(order.begin(), order.end(),
+            [](const auto& l, const auto& r) { return l.first > r.first; });
+
+        if (cap > 0 && static_cast<int>(order.size()) > cap)
+            order.resize(static_cast<std::size_t>(cap));
+
+        for (const auto& [at, eos] : order)
+            watch.push_back({ { "eos", eos }, { "at", at }, { "on", up[eos] } });
+
+        return watch;
+    }
+
     inline void Publish()
     {
         if (!shareOn || myId.empty()) return;
@@ -270,6 +342,7 @@ namespace BountyBoard::Precinct
         card["at"] = Store::Now();
         card["online"] = HowManyOnline();
         card["bounties"] = rows;
+        card["watch"] = TrailCard();
 
         const std::filesystem::path landing = shareDir / (myId + ".json");
         const std::filesystem::path scratch = shareDir / (myId + ".writing");
@@ -344,6 +417,19 @@ namespace BountyBoard::Precinct
                     r.housePool = one.value("housePool", 0LL);
                     r.level = one.value("level", 0);
                     if (r.pool > 0) p.rows.push_back(r);
+                }
+            }
+
+            if (card.contains("watch") && card["watch"].is_array())
+            {
+                for (const auto& one : card["watch"])
+                {
+                    if (!one.is_object()) continue;
+                    Mark m;
+                    m.eos = one.value("eos", std::string(""));
+                    m.at = one.value("at", 0LL);
+                    m.on = one.value("on", false);
+                    if (!m.eos.empty()) p.trail.push_back(m);
                 }
             }
 

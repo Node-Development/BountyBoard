@@ -25,6 +25,12 @@
     "StaleAfterSeconds": 180,
     "ShowOtherMapsInGame": true
   },
+  "Tracking": {
+    "Enabled": true,
+    "KeepHours": 168,
+    "ColdAfterHours": 72,
+    "MaxRows": 200
+  },
   "Board": {
     "Enabled": true,
     "WebhookURL": "",
@@ -98,6 +104,42 @@
     "BuffPath": "NordBotsUI/Buff_NordBotsUI",
     "SingletonPath": "Blueprint'/NordBotsUI/NordBotsUI_Singleton.NordBotsUI_Singleton'",
     "RequireHandshake": false
+  },
+  "PanelLook": {
+    "Enabled": true,
+    "Theme": "Wanted",
+    "ShowHeader": true,
+    "HeatColors": true,
+    "Heat": [],
+    "PodiumColors": true,
+    "MarkYourRows": true,
+    "MoodBackdrop": true,
+    "ViewButtons": true,
+    "BackdropImage": "",
+    "Colors": {
+      "Header": "",
+      "HeaderSmall": "",
+      "Title": "",
+      "SubTitle": "",
+      "Row": "",
+      "Quiet": "",
+      "First": "",
+      "Second": "",
+      "Third": "",
+      "Warm": "",
+      "Hot": "",
+      "OnYou": "",
+      "Yours": "",
+      "Good": "",
+      "ButtonText": "",
+      "Button": "",
+      "PlaceButton": "",
+      "BackButton": "",
+      "RowButton": "",
+      "Backdrop": "",
+      "BackdropHunted": "",
+      "BackdropFrozen": ""
+    }
   },
   "ApiUtilsMod": {
     "Enabled": true,

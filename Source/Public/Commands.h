@@ -151,6 +151,7 @@ namespace BountyBoard::Commands
             { "Clear",       &Warrant::Revoke       },
             { "List",        &Warrant::JobSheet     },
             { "Info",        &Warrant::JobDossier   },
+            { "Where",       &Warrant::JobWhere     },
             { "Level",       &Warrant::JobStanding  },
             { "Top",         &Warrant::JobHunters   },
             { "Hold",        &Warrant::Hold         },

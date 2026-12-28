@@ -3,6 +3,7 @@
 #include "BountyBoard.h"
 #include "Store.h"
 #include "Lineup.h"
+#include "Trail.h"
 #include "Quarry.h"
 #include "Bridges.h"
 #include "Discord.h"
@@ -538,12 +539,17 @@ namespace BountyBoard::Game
             {
                 if (placed >= count) break;
                 const char* who = one.row.name.empty() ? "Unknown" : one.row.name.c_str();
+                const Trail::Sighting spot = Trail::Find(one.row.eos);
+                const std::string where = Trail::MapOf(spot, one.server);
                 if (one.row.housePool > 0)
                     u.SendServerMessage(pc, FColorList::White, "{}",
-                        Lang::Get("top_row_far_house", placed + 1, who, one.row.pool, one.server.c_str()).c_str());
+                        Lang::Get("top_row_far_house", placed + 1, who, one.row.pool, where.c_str()).c_str());
+                else if (Trail::Worth(spot) && !spot.online)
+                    u.SendServerMessage(pc, FColorList::White, "{}",
+                        Lang::Get("top_row_last", placed + 1, who, one.row.pool, where.c_str()).c_str());
                 else
                     u.SendServerMessage(pc, FColorList::White, "{}",
-                        Lang::Get("top_row_far", placed + 1, who, one.row.pool, one.server.c_str()).c_str());
+                        Lang::Get("top_row_far", placed + 1, who, one.row.pool, where.c_str()).c_str());
                 placed++;
             }
             return;
@@ -671,10 +677,30 @@ namespace BountyBoard::Game
             const Precinct::WideRow& best = wide.front();
             const std::string who = best.row.name.empty() ? std::string("a player") : best.row.name;
 
-            AsaApi::GetApiUtils().SendServerMessageToAll(FColorList::Gold, "{}",
-                (best.here
+            const Trail::Sighting spot = Trail::Find(best.row.eos);
+            const std::string where = Trail::Phrase(spot);
+
+            std::string shout;
+            if (!where.empty())
+            {
+                shout = Trail::Crossed(best.row.eos, spot)
+                    ? Lang::Get("most_wanted_moved", who.c_str(), best.row.pool, spot.server.c_str())
+                    : Lang::Get("most_wanted_at", who.c_str(), best.row.pool, where.c_str());
+            }
+            else
+            {
+                shout = best.here
                     ? Lang::Get("most_wanted", who.c_str(), best.row.pool)
-                    : Lang::Get("most_wanted_far", who.c_str(), best.row.pool, best.server.c_str())).c_str());
+                    : Lang::Get("most_wanted_far", who.c_str(), best.row.pool, best.server.c_str());
+            }
+
+            AsaApi::GetApiUtils().SendServerMessageToAll(FColorList::Gold, "{}", shout.c_str());
+
+            if (isDebug)
+                Log::GetLog()->info("Most wanted is {} at {} points. The bounty sits on {} and I last put them {}.",
+                    who, best.row.pool, best.server,
+                    where.empty() ? std::string("nowhere I know of") : where);
+
             return true;
         }
 

@@ -22,6 +22,9 @@
     <ClInclude Include="Source\Public\Bridges.h"><Filter>Source\Public</Filter></ClInclude>
     <ClInclude Include="Source\Public\Discord.h"><Filter>Source\Public</Filter></ClInclude>
     <ClInclude Include="Source\Public\Store.h"><Filter>Source\Public</Filter></ClInclude>
+    <ClInclude Include="Source\Public\Trail.h">
+      <Filter>Header Files\Public</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Public\Precinct.h"><Filter>Source\Public</Filter></ClInclude>
     <ClInclude Include="Source\Public\Marquee.h"><Filter>Source\Public</Filter></ClInclude>
     <ClInclude Include="Source\Public\Shorthand.h"><Filter>Source\Public</Filter></ClInclude>

@@ -6,6 +6,7 @@
 #include "Quarry.h"
 #include "Precinct.h"
 #include "Lineup.h"
+#include "Trail.h"
 #include "Game.h"
 #include "Docket.h"
 #include "Marquee.h"
@@ -28,6 +29,7 @@ namespace BountyBoard::Warrant
     inline constexpr const char* shapeHold   = "BountyBoard.Hold <on|off|state> [--json]";
     inline constexpr const char* shapeTop    = "BountyBoard.Top [rows] [--json]";
     inline constexpr const char* shapePane   = "BountyBoard.Panel [player] [--json]";
+    inline constexpr const char* shapeWhere  = "BountyBoard.Where <player|eos|id:n|#n> [--json]";
 
     struct Answer
     {
@@ -950,8 +952,71 @@ namespace BountyBoard::Warrant
         return a;
     }
 
+    inline Answer Sighted(const std::string& line)
+    {
+        const Order o = Read(line);
+        Answer a; a.asJson = o.json;
+
+        if (!o.badFlag.empty())
+        { a.ok = false; a.Say(Lang::Get("adm_bad_flag", o.badFlag.c_str())); a.Say(Lang::Get("adm_usage", shapeWhere)); return a; }
+
+        if (o.words.empty())
+        { a.ok = false; a.Say(Lang::Get("adm_usage", shapeWhere)); return a; }
+
+        std::string token;
+        for (const auto& w : o.words) { if (!token.empty()) token += " "; token += w; }
+
+        const Mark mark = Find(token);
+        if (!mark.found)
+        { a.ok = false; NoMatch(a, mark, token); return a; }
+
+        const std::string shownName = mark.name.empty() ? std::string("that player") : mark.name;
+        const Trail::Sighting spot = Trail::Find(mark.eos);
+
+        Caveat(a, mark, token);
+
+        a.body["eos"] = mark.eos;
+        a.body["name"] = shownName;
+        a.body["tracking"] = Trail::On();
+
+        if (!Trail::On())
+        {
+            a.Say(Lang::Get("adm_where_off"));
+            return a;
+        }
+
+        if (!spot.known)
+        {
+            a.Say(Lang::Get("adm_where_lost", shownName.c_str()));
+            a.body["found"] = false;
+            return a;
+        }
+
+        a.body["found"] = true;
+        a.body["server"] = spot.server;
+        a.body["online"] = spot.online;
+        a.body["here"] = spot.here;
+        a.body["seen_at"] = spot.at;
+        a.body["stale"] = spot.cold;
+
+        if (spot.online)
+            a.Say(Lang::Get("adm_where_live", shownName.c_str(), spot.server.c_str()));
+        else
+            a.Say(Lang::Get("adm_where_last", shownName.c_str(), spot.server.c_str(),
+                Lineup::Ago(Store::Now() - spot.at).c_str()));
+
+        if (spot.cold) a.Say(Lang::Get("adm_where_stale", Trail::ColdHours()));
+
+        auto open = Store::bounties.find(mark.eos);
+        if (open != Store::bounties.end() && open->second.pool > 0)
+            a.body["pool"] = open->second.pool;
+
+        return a;
+    }
+
     using Job = Answer (*)(const std::string&, const std::string&);
 
+    inline Answer JobWhere(const std::string& line, const std::string&)    { return Sighted(line); }
     inline Answer JobSheet(const std::string& line, const std::string&)    { return Sheet(line); }
     inline Answer JobDossier(const std::string& line, const std::string&)  { return Dossier(line); }
     inline Answer JobStanding(const std::string& line, const std::string&) { return Standing(line); }
